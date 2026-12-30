@@ -25,6 +25,33 @@ class TransformStreamTest extends TestCase
         $this->assertEquals('helloworld', $buffered);
     }
 
+    public function testWriteWithInvalidTypeEmitsErrorAndCloses()
+    {
+        $stream = new TransformStream();
+
+        $stream->on('error', $this->expectCallableOnceWith(new \UnexpectedValueException('Expected stream to receive string, but got array')));
+        $stream->on('close', $this->expectCallableOnce());
+
+        $stream->on('data', $this->expectCallableNever());
+        $stream->on('end', $this->expectCallableNever());
+
+        $ret = $stream->write([]);
+        $this->assertFalse($ret);
+    }
+
+    public function testEndWithInvalidTypeEmitsErrorAndCloses()
+    {
+        $stream = new TransformStream();
+
+        $stream->on('error', $this->expectCallableOnceWith(new \UnexpectedValueException('Expected stream to receive string, but got array')));
+        $stream->on('close', $this->expectCallableOnce());
+
+        $stream->on('data', $this->expectCallableNever());
+        $stream->on('end', $this->expectCallableNever());
+
+        $stream->end([]);
+    }
+
     public function testEndWithNoDataEmitsEndAndClose()
     {
         $stream = new TransformStream();

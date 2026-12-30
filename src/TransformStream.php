@@ -25,6 +25,12 @@ class TransformStream extends EventEmitter implements DuplexStreamInterface
             return $this->writable;
         }
 
+        if (!is_string($data)) {
+            $this->emit('error', [new \UnexpectedValueException('Expected stream to receive string, but got ' . gettype($data))]);
+            $this->close();
+            return false;
+        }
+
         try {
             $this->transformData($data);
 
@@ -47,6 +53,12 @@ class TransformStream extends EventEmitter implements DuplexStreamInterface
             return;
         }
         $this->writable = false;
+
+        if ($data !== null && !is_string($data)) {
+            $this->emit('error', [new \UnexpectedValueException('Expected stream to receive string, but got ' . gettype($data))]);
+            $this->close();
+            return;
+        }
 
         try {
             if ($data === null) {
