@@ -72,13 +72,9 @@ final class Compressor extends TransformStream
 
         try {
             $context = deflate_init($encoding, ['level' => $level]);
-        } catch (\ValueError $e) { // @codeCoverageIgnoreStart
-            // Throws ValueError on PHP 8.0+
+        } finally {
             restore_error_handler();
-            throw $e;
-        } // @codeCoverageIgnoreEnd
-
-        restore_error_handler();
+        }
 
         if ($context === false) {
             throw new \InvalidArgumentException('Unable to initialize compressor' . $errstr); // @codeCoverageIgnore
